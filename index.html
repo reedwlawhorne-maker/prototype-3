@@ -3,10 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Demographics Dashboard</title>
+    <title>Demographics & Wealth Dashboard</title>
     <link rel="stylesheet" href="https://pyscript.net/releases/2023.11.1/core.css" />
     <script type="module" src="https://pyscript.net/releases/2023.11.1/core.js"></script>
-    
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <style>
@@ -18,6 +17,9 @@
             --border-color: #ccc;
             --info-bg: #e8f4f8;
             --card-bg: #fafafa;
+            --sidebar-bg: #2c3e50;
+            --sidebar-text: #ecf0f1;
+            --sidebar-hover: #34495e;
         }
 
         /* Dark Mode Variables */
@@ -27,31 +29,42 @@
             --container-bg: #1e1e1e;
             --border-color: #444;
             --info-bg: #2c3e50;
-            --card-bg: #e0e0e0; /* Keeping chart cards light so text is visible */
+            --card-bg: #2a2a2a;
+            --sidebar-bg: #1a1a1a;
+            --sidebar-text: #e0e0e0;
+            --sidebar-hover: #333;
         }
 
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 20px; transition: 0.3s; }
-        .container { max-width: 1200px; margin: auto; background: var(--container-bg); padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: 0.3s; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; transition: 0.3s; }
         
-        .header-container { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+        /* Layout */
+        .app-wrapper { display: flex; min-height: 100vh; flex-direction: column; }
+        @media (min-width: 800px) { .app-wrapper { flex-direction: row; } }
+        
+        /* Sidebar Navigation */
+        .sidebar { width: 100%; background-color: var(--sidebar-bg); color: var(--sidebar-text); padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; }
+        @media (min-width: 800px) { .sidebar { width: 260px; min-height: 100vh; position: sticky; top: 0; } }
+        
+        .sidebar h2 { margin-top: 0; margin-bottom: 20px; font-size: 22px; color: #3498db; border-bottom: 1px solid #444; padding-bottom: 15px; }
+        .nav-btn { background: transparent; color: var(--sidebar-text); border: none; padding: 12px 15px; text-align: left; font-size: 16px; cursor: pointer; border-radius: 6px; transition: 0.2s; font-weight: bold; }
+        .nav-btn:hover, .nav-btn.active { background-color: var(--sidebar-hover); color: #3498db; }
+        
+        /* Main Content */
+        .main-content { flex: 1; padding: 30px; box-sizing: border-box; max-width: 1400px; margin: 0 auto; width: 100%; }
+        
+        .header-container { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; }
         h1, h2, h3 { margin-top: 0; }
         
-        /* Metric Descriptions Panel */
-        .info-panel { background-color: var(--info-bg); padding: 15px; border-radius: 8px; margin-bottom: 25px; border-left: 5px solid #3498db; }
-        .info-panel p { margin: 8px 0; font-size: 15px; }
-
         /* Controls */
-        .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 2px solid var(--border-color); }
+        .controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; padding: 20px; background: var(--container-bg); border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
         .control-item { display: flex; flex-direction: column; }
         label { font-weight: bold; margin-bottom: 5px; font-size: 14px; }
         select, button { padding: 10px; font-size: 14px; border-radius: 6px; border: 1px solid var(--border-color); background-color: var(--container-bg); color: var(--text-color); }
         
         .btn-primary { background-color: #3498db; color: white; border: none; cursor: pointer; font-weight: bold; margin-top: 20px; transition: 0.2s; }
         .btn-primary:hover { background-color: #2980b9; }
-        
         .btn-danger { background-color: #e74c3c; color: white; border: none; cursor: pointer; font-weight: bold; margin-top: 20px; transition: 0.2s; }
         .btn-danger:hover { background-color: #c0392b; }
-
         .btn-toggle { background-color: transparent; border: 2px solid #f39c12; color: #f39c12; font-weight: bold; cursor: pointer; border-radius: 20px; padding: 8px 15px; }
         .btn-toggle:hover { background-color: #f39c12; color: white; }
 
@@ -59,148 +72,217 @@
         
         /* Generated Chart Cards */
         #charts-container { display: flex; flex-direction: column; gap: 30px; }
-        .chart-card-wrapper { background: var(--card-bg); color: #333; padding: 20px; border-radius: 10px; border: 1px solid #ddd; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: grid; grid-template-columns: 1fr; gap: 20px; }
-        @media (min-width: 800px) { .chart-card-wrapper { grid-template-columns: 2fr 1fr; } }
+        .chart-card-wrapper { position: relative; background: var(--card-bg); color: var(--text-color); padding: 25px; border-radius: 10px; border: 1px solid var(--border-color); box-shadow: 0 4px 12px rgba(0,0,0,0.05); display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media (min-width: 900px) { .chart-card-wrapper { grid-template-columns: 2fr 1fr; } }
         
-        /* Insight Box CSS */
+        .btn-remove-chart { position: absolute; top: 15px; right: 15px; background: transparent; color: #e74c3c; border: none; font-size: 20px; cursor: pointer; transition: 0.2s; }
+        .btn-remove-chart:hover { transform: scale(1.2); }
+
         .insight-box { background-color: #fcf3cf; border-left: 5px solid #f1c40f; padding: 12px 15px; margin-bottom: 15px; border-radius: 6px; font-size: 15px; color: #333; line-height: 1.5; }
         body.dark-mode .insight-box { background-color: #4a401c; color: #fcf3cf; border-left-color: #f39c12; }
         
         .table-container { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; background: white; }
-        th, td { padding: 10px 12px; border: 1px solid #ddd; text-align: left; }
-        th { background-color: #3498db; color: white; }
-        
-        /* Chart Container */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; background: var(--container-bg); color: var(--text-color); }
+        th, td { padding: 10px 12px; border: 1px solid var(--border-color); text-align: left; }
+        th { background-color: #3498db; color: white; border-color: #3498db; }
         .canvas-container { position: relative; height: 350px; width: 100%; }
+
+        /* Educational Tab Styling */
+        .edu-section { background: var(--container-bg); padding: 30px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); line-height: 1.6; }
+        .edu-section h3 { color: #3498db; font-size: 22px; margin-bottom: 10px; border-bottom: 2px solid #eee; padding-bottom: 5px; }
+        body.dark-mode .edu-section h3 { border-color: #444; }
     </style>
 </head>
 <body>
-    <div class="container">
+
+<div class="app-wrapper">
+    <aside class="sidebar">
+        <h2>🧭 Navigation</h2>
+        <button class="nav-btn active" onclick="switchTab('dashboard')" id="btn-dashboard">📊 Interactive Dashboard</button>
+        <button class="nav-btn" onclick="switchTab('education')" id="btn-education">📚 Educational Hub</button>
+    </aside>
+
+    <main class="main-content">
+        
         <div class="header-container">
             <div>
-                <h1>📊 Financial Demographics Dashboard</h1>
-                <p>Explore trends in wealth, assets, and debt broken down by race and education. ✨</p>
+                <h1 id="page-title">📊 Demographics & Wealth Dashboard</h1>
+                <p id="page-desc">Analyze trends in financial equality across different populations.</p>
             </div>
             <button class="btn-toggle" onclick="toggleTheme()" id="theme-btn">🌙 Dark Mode</button>
         </div>
 
-        <div class="info-panel">
-            <h3>📖 Understanding the Data</h3>
-            <p><strong>🏦 Assets:</strong> Everything of value that is owned (e.g., cash, homes, vehicles, retirement accounts, investments).</p>
-            <p><strong>💳 Debt:</strong> Everything that is owed to others (e.g., mortgages, student loans, credit card balances).</p>
-            <p><strong>💰 Net Worth:</strong> The total measure of wealth (<em>Assets minus Debt</em>). This is the truest indicator of financial health.</p>
+        <div id="tab-dashboard">
+            <div id="loading">⏳ Initializing Python & Interactive Charts... Please wait a moment.</div>
+
+            <div class="controls-grid" id="controls" style="display: none;">
+                <div class="control-item">
+                    <label>📌 Compare By (X-Axis)</label>
+                    <select id="x-axis-select">
+                        <option value="racecl4">Race</option>
+                        <option value="education_buckets">Education Level</option>
+                        <option value="year">Year (Trend over time)</option>
+                        <option disabled>──────────</option>
+                        <option value="debt">💳 Debt Amount (Scatter)</option>
+                        <option value="assets">🏦 Asset Amount (Scatter)</option>
+                        <option value="networth">💰 Net Worth (Scatter)</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label>📏 Metric (Y-Axis)</label>
+                    <select id="metric-select">
+                        <option value="networth">💰 Net Worth</option>
+                        <option value="assets">🏦 Assets</option>
+                        <option value="debt">💳 Debt</option>
+                        <option value="all">📊 All Metrics (Bar/Line only)</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label>📅 Filter: Year</label>
+                    <select id="year-select">
+                        <option value="2022">2022</option>
+                        <option value="2019">2019</option>
+                        <option value="2016">2016</option>
+                        <option value="2013">2013</option>
+                        <option value="2010">2010</option>
+                        <option value="2007">2007</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label>🌍 Filter: Race</label>
+                    <select id="race-select">
+                        <option value="All">All Races</option>
+                        <option value="Black">Black</option>
+                        <option value="White">White</option>
+                        <option value="Hispanic">Hispanic</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label>🎓 Filter: Education</label>
+                    <select id="edu-select">
+                        <option value="All">All Education Levels</option>
+                        <option value="Some college or Associate degree">Some college/Associate</option>
+                        <option value="Bachelor's degree or higher">Bachelor's or higher</option>
+                        <option value="High school diploma">High school diploma</option>
+                        <option value="No high school diploma">No high school</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label>🚻 Filter: Sex</label>
+                    <select id="sex-select">
+                        <option value="All">All</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <button class="btn-primary" py-click="add_graph">➕ Add Graph</button>
+                </div>
+                <div class="control-item">
+                    <button class="btn-danger" onclick="document.getElementById('charts-container').innerHTML = ''">🗑️ Clear All</button>
+                </div>
+            </div>
+
+            <div id="charts-container"></div>
         </div>
 
-        <div id="loading">⏳ Initializing Python & Interactive Charts... Please wait a moment.</div>
+        <div id="tab-education" style="display: none;">
+            <div class="edu-section">
+                <h3>🏦 What are Assets?</h3>
+                <p><strong>Assets</strong> are resources with economic value that an individual or household owns with the expectation that they will provide a future benefit. In household finance, assets build the foundation for financial security.</p>
+                <ul>
+                    <li><strong>Liquid Assets:</strong> Cash, checking accounts, savings accounts.</li>
+                    <li><strong>Investments:</strong> Stocks, bonds, mutual funds, 401(k) retirement accounts.</li>
+                    <li><strong>Tangible Assets:</strong> A primary residence (home), real estate, vehicles, and valuable personal property.</li>
+                </ul>
+            </div>
 
-        <div class="controls-grid" id="controls" style="display: none;">
-            <div class="control-item">
-                <label>📌 X-Axis (Breakdown)</label>
-                <select id="x-axis-select">
-                    <option value="racecl4">Race</option>
-                    <option value="education_buckets">Education Level</option>
-                    <option value="year">Year (Trend over time)</option>
-                </select>
+            <div class="edu-section">
+                <h3>💳 What is Debt?</h3>
+                <p><strong>Debt</strong> (or liabilities) is money that an individual or household owes to another party. While some debt is used to acquire assets (like a mortgage to buy a house), high-interest debt can severely limit financial growth.</p>
+                <ul>
+                    <li><strong>Secured Debt:</strong> Mortgages or auto loans (tied to a specific asset).</li>
+                    <li><strong>Unsecured Debt:</strong> Credit card balances, medical bills, student loans.</li>
+                </ul>
             </div>
-            <div class="control-item">
-                <label>📏 Metric to Measure</label>
-                <select id="metric-select">
-                    <option value="networth">💰 Net Worth</option>
-                    <option value="assets">🏦 Assets</option>
-                    <option value="debt">💳 Debt</option>
-                    <option value="all">📊 All Metrics (Compare)</option>
-                </select>
+
+            <div class="edu-section">
+                <h3>💰 Understanding Net Worth</h3>
+                <p><strong>Net Worth</strong> is the ultimate measuring stick for financial health. The formula is simple:</p>
+                <div class="insight-box" style="text-align: center; font-size: 20px; font-weight: bold;">
+                    Total Assets - Total Debt = Net Worth
+                </div>
+                <p>If you own a $300,000 home (Asset) but have a $200,000 mortgage (Debt), your Net Worth from that home is $100,000. Net worth provides a much more accurate picture of financial stability than income alone, as high-income earners with massive debt can still have a negative net worth.</p>
             </div>
-            <div class="control-item">
-                <label>📅 Filter: Year</label>
-                <select id="year-select">
-                    <option value="2022">2022</option>
-                    <option value="2019">2019</option>
-                    <option value="2016">2016</option>
-                    <option value="2013">2013</option>
-                    <option value="2010">2010</option>
-                    <option value="2007">2007</option>
-                </select>
-            </div>
-            <div class="control-item">
-                <label>🌍 Filter: Race</label>
-                <select id="race-select">
-                    <option value="All">All Races</option>
-                    <option value="Black">Black</option>
-                    <option value="White">White</option>
-                    <option value="Hispanic">Hispanic</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
-            <div class="control-item">
-                <label>🎓 Filter: Education</label>
-                <select id="edu-select">
-                    <option value="All">All Education Levels</option>
-                    <option value="Some college or Associate degree">Some college/Associate</option>
-                    <option value="Bachelor's degree or higher">Bachelor's or higher</option>
-                    <option value="High school diploma">High school diploma</option>
-                    <option value="No high school diploma">No high school</option>
-                </select>
-            </div>
-            <div class="control-item">
-                <label>🚻 Filter: Sex</label>
-                <select id="sex-select">
-                    <option value="All">All</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                </select>
-            </div>
-            <div class="control-item">
-                <button class="btn-primary" py-click="add_graph">➕ Add Graph</button>
-            </div>
-            <div class="control-item">
-                <button class="btn-danger" py-click="clear_graphs">🗑️ Clear All</button>
+
+            <div class="edu-section">
+                <h3>🌍 Why Do We Study Demographic Disparities?</h3>
+                <p>By breaking down these metrics by <strong>Race</strong> and <strong>Education Level</strong>, economists and sociologists can identify systemic inequalities. For example, comparing the Net Worth of different racial groups with the <em>exact same education level</em> can reveal insights into historical wealth accumulation, generational transfers of wealth, and differing access to equitable lending over time.</p>
             </div>
         </div>
+        
+    </main>
+</div>
 
-        <div id="charts-container"></div>
-    </div>
-
-    <script>
-        function toggleTheme() {
-            const body = document.body;
-            const btn = document.getElementById("theme-btn");
-            body.classList.toggle("dark-mode");
-            
-            if (body.classList.contains("dark-mode")) {
-                btn.innerText = "☀️ Light Mode";
-                btn.style.color = "#f1c40f";
-                btn.style.borderColor = "#f1c40f";
-            } else {
-                btn.innerText = "🌙 Dark Mode";
-                btn.style.color = "#f39c12";
-                btn.style.borderColor = "#f39c12";
-            }
+<script>
+    function toggleTheme() {
+        const body = document.body;
+        const btn = document.getElementById("theme-btn");
+        body.classList.toggle("dark-mode");
+        
+        if (body.classList.contains("dark-mode")) {
+            btn.innerText = "☀️ Light Mode";
+            btn.style.color = "#f1c40f";
+            btn.style.borderColor = "#f1c40f";
+        } else {
+            btn.innerText = "🌙 Dark Mode";
+            btn.style.color = "#f39c12";
+            btn.style.borderColor = "#f39c12";
         }
+    }
 
-        // This JS function is called directly by Python to render the hover charts!
-        function renderChart(divId, type, labels_str, datasets_str) {
-            const labels = JSON.parse(labels_str);
-            const datasets = JSON.parse(datasets_str);
-            const container = document.getElementById(divId);
-            
-            // Create a canvas for Chart.js
-            const canvas = document.createElement("canvas");
-            container.appendChild(canvas);
-            
-            new Chart(canvas, {
-                type: type,
-                data: { labels: labels, datasets: datasets },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    interaction: { mode: 'index', intersect: false },
-                    plugins: {
-                        legend: { display: datasets.length > 1 },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
+    function switchTab(tabName) {
+        // Handle Tabs
+        document.getElementById("tab-dashboard").style.display = tabName === "dashboard" ? "block" : "none";
+        document.getElementById("tab-education").style.display = tabName === "education" ? "block" : "none";
+        
+        // Handle Buttons
+        document.getElementById("btn-dashboard").classList.toggle("active", tabName === "dashboard");
+        document.getElementById("btn-education").classList.toggle("active", tabName === "education");
+
+        // Handle Titles
+        document.getElementById("page-title").innerText = tabName === "dashboard" ? "📊 Demographics & Wealth Dashboard" : "📚 Financial Literacy Hub";
+        document.getElementById("page-desc").innerText = tabName === "dashboard" ? "Analyze trends in financial equality across different populations." : "Learn the key concepts and formulas used in household economic data.";
+    }
+
+    // Renders Chart.js graphics
+    function renderChart(divId, type, labels_str, datasets_str) {
+        const labels = JSON.parse(labels_str);
+        const datasets = JSON.parse(datasets_str);
+        const container = document.getElementById(divId);
+        const canvas = document.createElement("canvas");
+        container.appendChild(canvas);
+        
+        new Chart(canvas, {
+            type: type,
+            data: { labels: labels, datasets: datasets },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: type === 'scatter' ? 'point' : 'index', intersect: false },
+                plugins: {
+                    legend: { display: datasets.length > 1 || type === 'scatter' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                if (type === 'scatter') {
+                                    // Custom tooltip for scatter showing both X and Y
+                                    let labelText = context.dataset.pointLabels ? context.dataset.pointLabels[context.dataIndex] : '';
+                                    let xVal = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(context.parsed.x);
+                                    let yVal = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(context.parsed.y);
+                                    return `${labelText}: (X: ${xVal}, Y: ${yVal})`;
+                                } else {
                                     let label = context.dataset.label || '';
                                     if (label) { label += ': '; }
                                     if (context.parsed.y !== null) {
@@ -210,168 +292,174 @@
                                 }
                             }
                         }
+                    }
+                },
+                scales: {
+                    y: {
+                        title: { display: type === 'scatter', text: datasets[0]?.label || '' },
+                        beginAtZero: true,
+                        ticks: { callback: function(value) { return '$' + value.toLocaleString(); } }
                     },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: { callback: function(value) { return '$' + value.toLocaleString(); } }
-                        }
+                    x: {
+                        title: { display: type === 'scatter', text: "Compare By Axis" },
+                        ticks: { callback: function(value) { return type === 'scatter' ? '$' + value.toLocaleString() : this.getLabelForValue(value); } }
                     }
                 }
-            });
-        }
-    </script>
+            }
+        });
+    }
+</script>
 
-    <py-config>
-        packages = ["pandas"]
-    </py-config>
+<py-config>packages = ["pandas"]</py-config>
 
-    <script type="py">
-        import pandas as pd
-        import json
-        from pyodide.http import open_url
-        from pyscript import document
-        from js import window
+<script type="py">
+    import pandas as pd
+    import json
+    from pyodide.http import open_url
+    from pyscript import document
+    from js import window
 
-        chart_counter = 0
+    chart_counter = 0
 
-        # Load the dataset
-        url = "black_data_preprocessed.csv"
-        try:
-            df = pd.read_csv(open_url(url))
-            document.getElementById("loading").style.display = "none"
-            document.getElementById("controls").style.display = "grid"
-        except Exception as e:
-            document.getElementById("loading").innerText = f"❌ Error loading data. Ensure 'black_data_preprocessed.csv' is uploaded correctly."
+    url = "black_data_preprocessed.csv"
+    try:
+        df = pd.read_csv(open_url(url))
+        document.getElementById("loading").style.display = "none"
+        document.getElementById("controls").style.display = "grid"
+    except Exception as e:
+        document.getElementById("loading").innerText = f"❌ Error loading data. Ensure 'black_data_preprocessed.csv' is uploaded correctly."
 
-        def clear_graphs(event=None):
-            document.getElementById("charts-container").innerHTML = ""
-
-        def add_graph(event=None):
-            global chart_counter
-            chart_counter += 1
+    def add_graph(event=None):
+        global chart_counter
+        chart_counter += 1
+        
+        # User selections
+        x_axis = document.getElementById("x-axis-select").value
+        metric = document.getElementById("metric-select").value
+        year_val = document.getElementById("year-select").value
+        race_val = document.getElementById("race-select").value
+        edu_val = document.getElementById("edu-select").value
+        sex_val = document.getElementById("sex-select").value
+        
+        filtered_df = df.copy()
+        
+        # Filter logic based on selection type
+        num_metrics = ['assets', 'debt', 'networth']
+        title_parts = [f"Sex: {sex_val}"]
+        
+        if x_axis in num_metrics:
+            # SCATTER PLOT MODE: We compare X numerical vs Y numerical. Filter by Year and Sex to see all Race/Edu points.
+            filtered_df = filtered_df[(filtered_df['year'] == int(year_val)) & (filtered_df['sex'] == sex_val)]
             
-            # Grab user selections
-            x_axis = document.getElementById("x-axis-select").value
-            metric = document.getElementById("metric-select").value
-            year_val = document.getElementById("year-select").value
-            race_val = document.getElementById("race-select").value
-            edu_val = document.getElementById("edu-select").value
-            sex_val = document.getElementById("sex-select").value
+            # Remove the "All" summary rows to avoid skewing the scatter dots
+            filtered_df = filtered_df[(filtered_df['racecl4'] != 'All') & (filtered_df['education_buckets'] != 'All')]
             
-            filtered_df = df.copy()
+            title_parts.append(f"📅 {year_val}")
+            if metric == "all": metric = "networth" # Default to net worth if "all" is selected during scatter
+            
+        else:
+            # STANDARD BAR/LINE MODE
             filtered_df = filtered_df[filtered_df['sex'] == sex_val]
-            
-            title_parts = []
-            
             if x_axis == "racecl4":
                 filtered_df = filtered_df[(filtered_df['education_buckets'] == edu_val) & (filtered_df['year'] == int(year_val))]
-                title_parts = [f"🎓 {edu_val}", f"📅 {year_val}"]
+                title_parts.extend([f"🎓 {edu_val}", f"📅 {year_val}"])
             elif x_axis == "education_buckets":
                 filtered_df = filtered_df[(filtered_df['racecl4'] == race_val) & (filtered_df['year'] == int(year_val))]
-                title_parts = [f"🌍 {race_val}", f"📅 {year_val}"]
+                title_parts.extend([f"🌍 {race_val}", f"📅 {year_val}"])
             elif x_axis == "year":
                 filtered_df = filtered_df[(filtered_df['racecl4'] == race_val) & (filtered_df['education_buckets'] == edu_val)]
                 filtered_df = filtered_df.sort_values('year')
-                title_parts = [f"🌍 {race_val}", f"🎓 {edu_val}"]
+                title_parts.extend([f"🌍 {race_val}", f"🎓 {edu_val}"])
             
-            if filtered_df.empty:
-                return # Skip drawing if no data
-            
-            # Sort data for nicer bar charts
+            # Sort categorical data for bars
             if metric != "all" and x_axis != "year":
                 filtered_df = filtered_df.sort_values(metric, ascending=False)
+        
+        if filtered_df.empty: return
+        
+        # UI Text Formatting
+        metric_clean = metric.replace("networth", "Net Worth").title()
+        emoji = "💰" if metric == "networth" else "🏦" if metric == "assets" else "💳"
+        metric_title = f"{emoji} {metric_clean}"
+        
+        # Format X-Axis Title
+        x_label_title = "Race" if x_axis == "racecl4" else "Education Level" if x_axis == "education_buckets" else "Year"
+        if x_axis in num_metrics: x_label_title = x_axis.replace("networth", "Net Worth").title()
+
+        # Generate Insights & Chart Data
+        chart_type = "bar"
+        insight_text = ""
+        datasets = []
+        labels = []
+        
+        if x_axis in num_metrics:
+            chart_type = "scatter"
+            chart_title = f"📐 Correlation: {x_label_title} vs {metric_clean} ({', '.join(title_parts)})"
+            insight_text = f"💡 <strong>Insight:</strong> Each dot represents a specific Race/Education demographic. This shows how changes in <strong>{x_label_title}</strong> relate to <strong>{metric_clean}</strong>."
+            
+            data_points = []
+            point_labels = []
+            for _, r in filtered_df.iterrows():
+                data_points.append({"x": r[x_axis], "y": r[metric]})
+                point_labels.append(f"{r['racecl4']} - {r['education_buckets']}")
                 
-            x_label_title = "Race" if x_axis == "racecl4" else "Education Level" if x_axis == "education_buckets" else "Year"
+            datasets.append({
+                "label": f"{metric_clean}",
+                "data": data_points,
+                "pointLabels": point_labels, # Custom property for JS tooltip
+                "backgroundColor": "#9b59b6",
+                "pointRadius": 6,
+                "pointHoverRadius": 9
+            })
+            table_df = filtered_df[['racecl4', 'education_buckets', x_axis, metric]].rename(columns={'racecl4': 'Race', 'education_buckets': 'Education', x_axis: f"X: {x_label_title}", metric: f"Y: {metric_clean}"})
+        
+        else:
+            if x_axis == "year": chart_type = "line"
+            labels = filtered_df[x_axis].astype(str).tolist()
             
-            # --- 🤖 Generate Key Insights Automatically ---
-            try:
-                if metric == "all":
-                    # Focus insight on Net Worth for the 'all' category
-                    max_idx = filtered_df['networth'].argmax()
-                    max_row = filtered_df.iloc[max_idx]
-                    val_max = max_row['networth']
-                    cat_max = max_row[x_axis]
-                    insight_text = f"💡 <strong>Insight:</strong> Looking across all metrics, <strong>{cat_max}</strong> had the highest Net Worth at <strong>${val_max:,.0f}</strong>."
-                else:
-                    metric_clean = metric.replace("networth", "Net Worth").title()
-                    max_idx = filtered_df[metric].argmax()
-                    min_idx = filtered_df[metric].argmin()
-                    
-                    val_max = filtered_df.iloc[max_idx][metric]
-                    val_min = filtered_df.iloc[min_idx][metric]
-                    cat_max = filtered_df.iloc[max_idx][x_axis]
-                    cat_min = filtered_df.iloc[min_idx][x_axis]
-                    
-                    if val_max == val_min:
-                        insight_text = f"💡 <strong>Insight:</strong> Across {x_label_title.lower()}, the average {metric_clean} remains consistent at <strong>${val_max:,.0f}</strong>."
-                    else:
-                        diff = val_max - val_min
-                        insight_text = f"💡 <strong>Insight:</strong> <strong>{cat_max}</strong> recorded the highest average {metric_clean} (<strong>${val_max:,.0f}</strong>), which is <strong>${diff:,.0f}</strong> more than <strong>{cat_min}</strong> (<strong>${val_min:,.0f}</strong>)."
-            except Exception as e:
-                insight_text = "💡 <strong>Insight:</strong> Data successfully loaded."
-            
-            # --- Format Titles and Table ---
             if metric == "all":
                 chart_title = f"📊 Financial Overview by {x_label_title} ({', '.join(title_parts)})"
-                table_df = filtered_df[[x_axis, 'assets', 'debt', 'networth']].rename(columns={
-                    x_axis: x_label_title, 
-                    'assets': '🏦 Assets', 
-                    'debt': '💳 Debt', 
-                    'networth': '💰 Net Worth'
-                })
-            else:
-                emoji = "💰" if metric == "networth" else "🏦" if metric == "assets" else "💳"
-                metric_title = f"{emoji} {metric_clean}"
-                chart_title = f"{metric_title} by {x_label_title} ({', '.join(title_parts)})"
-                table_df = filtered_df[[x_axis, metric]].rename(columns={x_axis: x_label_title, metric: metric_title})
-            
-            table_html = table_df.to_html(index=False, float_format=lambda x: f"${x:,.2f}")
-            
-            # --- Build the HTML Elements ---
-            card = document.createElement("div")
-            card.className = "chart-card-wrapper"
-            
-            plot_div_id = f"plot-container-{chart_counter}"
-            
-            # Plot Column (Title -> Insight Box -> Chart)
-            plot_col = document.createElement("div")
-            plot_col.innerHTML = f"""
-                <h3 style='margin-top:0;'>{chart_title}</h3>
-                <div class="insight-box">{insight_text}</div>
-                <div id="{plot_div_id}" class="canvas-container"></div>
-            """
-            
-            # Table Column
-            table_col = document.createElement("div")
-            table_col.className = "table-container"
-            table_col.innerHTML = f"<h3 style='margin-top:0;'>📋 Data Table</h3>{table_html}"
-            
-            card.appendChild(plot_col)
-            card.appendChild(table_col)
-            
-            container = document.getElementById("charts-container")
-            container.insertBefore(card, container.firstChild)
-            
-            # --- Send Data to JavaScript to draw Interactive Chart ---
-            labels = filtered_df[x_axis].astype(str).tolist()
-            datasets = []
-            
-            if metric == "all":
+                insight_text = f"💡 <strong>Insight:</strong> Comparing all three key wealth indicators simultaneously across {x_label_title.lower()}."
                 datasets.append({"label": "🏦 Assets", "data": filtered_df['assets'].tolist(), "backgroundColor": "#2ecc71", "borderColor": "#2ecc71"})
                 datasets.append({"label": "💳 Debt", "data": filtered_df['debt'].tolist(), "backgroundColor": "#e74c3c", "borderColor": "#e74c3c"})
                 datasets.append({"label": "💰 Net Worth", "data": filtered_df['networth'].tolist(), "backgroundColor": "#3498db", "borderColor": "#3498db"})
+                table_df = filtered_df[[x_axis, 'assets', 'debt', 'networth']].rename(columns={x_axis: x_label_title, 'assets': '🏦 Assets', 'debt': '💳 Debt', 'networth': '💰 Net Worth'})
             else:
+                chart_title = f"{metric_title} by {x_label_title} ({', '.join(title_parts)})"
+                max_val = filtered_df[metric].max()
+                cat_max = filtered_df.loc[filtered_df[metric].idxmax()][x_axis]
+                insight_text = f"💡 <strong>Insight:</strong> <strong>{cat_max}</strong> had the highest {metric_clean} at <strong>${max_val:,.0f}</strong>."
+                
                 color = "#e74c3c" if x_axis == "year" else "#3498db"
                 datasets.append({"label": metric_clean, "data": filtered_df[metric].tolist(), "backgroundColor": color, "borderColor": color})
-                
-            chart_type = "line" if x_axis == "year" else "bar"
-            
-            # Call the JS function to render!
-            window.renderChart(plot_div_id, chart_type, json.dumps(labels), json.dumps(datasets))
+                table_df = filtered_df[[x_axis, metric]].rename(columns={x_axis: x_label_title, metric: metric_title})
 
-        # Draw the first graph automatically
-        add_graph()
-    </script>
+        table_html = table_df.to_html(index=False, float_format=lambda x: f"${x:,.2f}")
+        
+        # Create Card UI
+        card = document.createElement("div")
+        card.className = "chart-card-wrapper"
+        plot_div_id = f"plot-container-{chart_counter}"
+        
+        card.innerHTML = f"""
+            <button class="btn-remove-chart" onclick="this.closest('.chart-card-wrapper').remove()" title="Delete this chart">✖</button>
+            <div>
+                <h3 style='margin-top:0; padding-right: 30px;'>{chart_title}</h3>
+                <div class="insight-box">{insight_text}</div>
+                <div id="{plot_div_id}" class="canvas-container"></div>
+            </div>
+            <div class="table-container">
+                <h3 style='margin-top:0;'>📋 Data Table</h3>
+                {table_html}
+            </div>
+        """
+        
+        container = document.getElementById("charts-container")
+        container.insertBefore(card, container.firstChild)
+        
+        # Trigger JS chart render
+        window.renderChart(plot_div_id, chart_type, json.dumps(labels), json.dumps(datasets))
+
+</script>
 </body>
 </html>
