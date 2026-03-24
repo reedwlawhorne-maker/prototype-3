@@ -1,0 +1,242 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2487.5">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;Demographics Dashboard&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;link rel="stylesheet" href="https://pyscript.net/releases/2023.11.1/core.css" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script type="module" src="https://pyscript.net/releases/2023.11.1/core.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; color: #333; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>h1, h2, h3 { color: #2c3e50; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.dashboard-header { text-align: center; margin-bottom: 30px; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.controls-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.control-item { display: flex; flex-direction: column; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>label { font-weight: bold; margin-bottom: 5px; font-size: 14px; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>select, button { padding: 10px; font-size: 14px; border-radius: 5px; border: 1px solid #ccc; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>button { background-color: #3498db; color: white; border: none; cursor: pointer; font-weight: bold; margin-top: 20px; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>button:hover { background-color: #2980b9; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>#loading { text-align: center; color: #e74c3c; font-size: 18px; font-weight: bold; padding: 20px; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.content-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>@media (min-width: 800px) { .content-grid { grid-template-columns: 2fr 1fr; } }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.chart-card { background: #fafafa; padding: 15px; border-radius: 8px; border: 1px solid #eee; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.stats-card { background: #fafafa; padding: 15px; border-radius: 8px; border: 1px solid #eee; overflow-x: auto; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>th, td { padding: 8px 12px; border: 1px solid #ddd; text-align: left; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>th { background-color: #3498db; color: white; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>.note { font-size: 12px; color: #7f8c8d; margin-top: 5px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="container"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="dashboard-header"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h1&gt;Financial Demographics Dashboard&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p&gt;Explore descriptive measurements of assets, debt, and net worth broken down by race and education levels.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="loading"&gt;Initializing Python and loading data... Please wait (this can take ~30 seconds).&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="controls-grid" id="controls" style="display: none;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="control-item"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;label&gt;X-Axis (Breakdown)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;select id="x-axis-select"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="racecl4"&gt;Race&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="education_buckets"&gt;Education Level&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="year"&gt;Year (Trend over time)&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="note"&gt;The main metric to compare.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="control-item"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;label&gt;Metric&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;select id="metric-select"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="networth"&gt;Net Worth&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="assets"&gt;Assets&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="debt"&gt;Debt&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="control-item"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;label&gt;Filter: Year&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;select id="year-select"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="2022"&gt;2022&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="2019"&gt;2019&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="2016"&gt;2016&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="2013"&gt;2013&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="2010"&gt;2010&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="2007"&gt;2007&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="note"&gt;Ignored if X-Axis is 'Year'.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="control-item"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;label&gt;Filter: Race&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;select id="race-select"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="All"&gt;All Races&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="Black"&gt;Black&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="White"&gt;White&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="Hispanic"&gt;Hispanic&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="Other"&gt;Other&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="note"&gt;Ignored if X-Axis is 'Race'.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="control-item"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;label&gt;Filter: Education&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;select id="edu-select"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="All"&gt;All Education Levels&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="Some college or Associate degree"&gt;Some college/Associate&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="Bachelor's degree or higher"&gt;Bachelor's or higher&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="High school diploma"&gt;High school diploma&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="No high school diploma"&gt;No high school&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div class="note"&gt;Ignored if X-Axis is 'Education'.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="control-item"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;label&gt;Filter: Sex&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;select id="sex-select"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="All"&gt;All&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="Male"&gt;Male&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;option value="Female"&gt;Female&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="control-item" style="justify-content: flex-end;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;button py-click="update_dashboard"&gt;Update Dashboard&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="content-grid" id="content" style="display: none;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="chart-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h3 id="chart-title" style="margin-top: 0;"&gt;Chart Loading...&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div id="plot-container"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="stats-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;h3 style="margin-top: 0;"&gt;Descriptive Data Table&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div id="stats-container"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;py-config&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>packages = ["pandas", "matplotlib"]</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/py-config&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script type="py"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>import pandas as pd</p>
+<p class="p1"><span class="Apple-converted-space">        </span>import matplotlib.pyplot as plt</p>
+<p class="p1"><span class="Apple-converted-space">        </span>import matplotlib.ticker as ticker</p>
+<p class="p1"><span class="Apple-converted-space">        </span>from pyodide.http import open_url</p>
+<p class="p1"><span class="Apple-converted-space">        </span>from pyscript import document, display</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span># Step A. Load the dataset automatically (Ensure CSV is in the same place as this file)</p>
+<p class="p1"><span class="Apple-converted-space">        </span>url = "black_data_preprocessed.csv"</p>
+<p class="p1"><span class="Apple-converted-space">        </span>try:</p>
+<p class="p1"><span class="Apple-converted-space">            </span>df = pd.read_csv(open_url(url))</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span># Show the UI panels once data is successfully loaded</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById("loading").style.display = "none"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById("controls").style.display = "grid"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById("content").style.display = "grid"</p>
+<p class="p1"><span class="Apple-converted-space">        </span>except Exception as e:</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById("loading").innerText = f"Error loading data: {e}. Please ensure 'black_data_preprocessed.csv' is uploaded correctly in the exact same location as your index.html file."</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span># Step B. Define the main update logic</p>
+<p class="p1"><span class="Apple-converted-space">        </span>def update_dashboard(event=None):</p>
+<p class="p1"><span class="Apple-converted-space">            </span># Grab user selections from the dropdowns</p>
+<p class="p1"><span class="Apple-converted-space">            </span>x_axis = document.getElementById("x-axis-select").value</p>
+<p class="p1"><span class="Apple-converted-space">            </span>metric = document.getElementById("metric-select").value</p>
+<p class="p1"><span class="Apple-converted-space">            </span>year_val = document.getElementById("year-select").value</p>
+<p class="p1"><span class="Apple-converted-space">            </span>race_val = document.getElementById("race-select").value</p>
+<p class="p1"><span class="Apple-converted-space">            </span>edu_val = document.getElementById("edu-select").value</p>
+<p class="p1"><span class="Apple-converted-space">            </span>sex_val = document.getElementById("sex-select").value</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span># Start with a full copy of the dataframe, filtered by sex</p>
+<p class="p1"><span class="Apple-converted-space">            </span>filtered_df = df.copy()</p>
+<p class="p1"><span class="Apple-converted-space">            </span>filtered_df = filtered_df[filtered_df['sex'] == sex_val]</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>title_parts = []</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span># Dynamic filtering based on what the user wants on the X-axis</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if x_axis == "racecl4":</p>
+<p class="p1"><span class="Apple-converted-space">                </span># Plotting Race - filter by Education Level and Year</p>
+<p class="p1"><span class="Apple-converted-space">                </span>filtered_df = filtered_df[(filtered_df['education_buckets'] == edu_val) &amp; (filtered_df['year'] == int(year_val))]</p>
+<p class="p1"><span class="Apple-converted-space">                </span>title_parts = [f"Education: {edu_val}", f"Year: {year_val}"]</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>elif x_axis == "education_buckets":</p>
+<p class="p1"><span class="Apple-converted-space">                </span># Plotting Education - filter by Race and Year</p>
+<p class="p1"><span class="Apple-converted-space">                </span>filtered_df = filtered_df[(filtered_df['racecl4'] == race_val) &amp; (filtered_df['year'] == int(year_val))]</p>
+<p class="p1"><span class="Apple-converted-space">                </span>title_parts = [f"Race: {race_val}", f"Year: {year_val}"]</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>elif x_axis == "year":</p>
+<p class="p1"><span class="Apple-converted-space">                </span># Plotting Year (trend) - filter by Race and Education Level</p>
+<p class="p1"><span class="Apple-converted-space">                </span>filtered_df = filtered_df[(filtered_df['racecl4'] == race_val) &amp; (filtered_df['education_buckets'] == edu_val)]</p>
+<p class="p1"><span class="Apple-converted-space">                </span>filtered_df = filtered_df.sort_values('year')</p>
+<p class="p1"><span class="Apple-converted-space">                </span>title_parts = [f"Race: {race_val}", f"Education: {edu_val}"]</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span># Clear previous plot and stats tables</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById("plot-container").innerHTML = ""</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById("stats-container").innerHTML = ""</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span># Handle empty data scenarios cleanly</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if filtered_df.empty:</p>
+<p class="p1"><span class="Apple-converted-space">                </span>document.getElementById("chart-title").innerText = "No data found for the selected combination of filters."</p>
+<p class="p1"><span class="Apple-converted-space">                </span>return</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span># Format UI text labels</p>
+<p class="p1"><span class="Apple-converted-space">            </span>metric_title = "Net Worth" if metric == "networth" else metric.title()</p>
+<p class="p1"><span class="Apple-converted-space">            </span>x_label_title = "Race" if x_axis == "racecl4" else "Education Level" if x_axis == "education_buckets" else "Year"</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span># Generate the chart title dynamically based on filters applied</p>
+<p class="p1"><span class="Apple-converted-space">            </span>chart_title = f"Average {metric_title} by {x_label_title} ({', '.join(title_parts)})"</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById("chart-title").innerText = chart_title</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span># --- Generate Descriptive Data Table ---</p>
+<p class="p1"><span class="Apple-converted-space">            </span># Output nicely formatted HTML table</p>
+<p class="p1"><span class="Apple-converted-space">            </span>table_df = filtered_df[[x_axis, metric]].rename(columns={x_axis: x_label_title, metric: metric_title})</p>
+<p class="p1"><span class="Apple-converted-space">            </span>table_html = table_df.to_html(index=False, float_format=lambda x: f"${x:,.2f}")</p>
+<p class="p1"><span class="Apple-converted-space">            </span>document.getElementById("stats-container").innerHTML = table_html</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span># --- Generate Visual Chart (Matplotlib) ---</p>
+<p class="p1"><span class="Apple-converted-space">            </span>plt.clf()</p>
+<p class="p1"><span class="Apple-converted-space">            </span>fig, ax = plt.subplots(figsize=(8, 5))</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>if x_axis == "year":</p>
+<p class="p1"><span class="Apple-converted-space">                </span># Line chart for trending over time</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ax.plot(filtered_df['year'], filtered_df[metric], marker='o', linestyle='-', color='#e74c3c', linewidth=2)</p>
+<p class="p1"><span class="Apple-converted-space">                </span>ax.set_xticks(filtered_df['year'].unique())</p>
+<p class="p1"><span class="Apple-converted-space">            </span>else:</p>
+<p class="p1"><span class="Apple-converted-space">                </span># Bar chart for categorical data - sort values so the largest bar is on the left</p>
+<p class="p1"><span class="Apple-converted-space">                </span>filtered_df = filtered_df.sort_values(metric, ascending=False)</p>
+<p class="p1"><span class="Apple-converted-space">                </span>bars = ax.bar(filtered_df[x_axis], filtered_df[metric], color='#3498db', edgecolor='black')</p>
+<p class="p1"><span class="Apple-converted-space">                </span>plt.xticks(rotation=45, ha='right')</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>ax.set_ylabel(f"Average {metric_title} ($)")</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ax.set_xlabel(x_label_title)</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span># Format Y-axis to display dollar amounts with commas</p>
+<p class="p1"><span class="Apple-converted-space">            </span>ax.yaxis.set_major_formatter(ticker.StrMethodFormatter('${x:,.0f}'))</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>plt.grid(axis='y', linestyle='--', alpha=0.7)</p>
+<p class="p1"><span class="Apple-converted-space">            </span>plt.tight_layout()</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span># Render the matplotlib figure into our targeted HTML div element</p>
+<p class="p1"><span class="Apple-converted-space">            </span>display(fig, target="plot-container")</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span># Initial render on page load</p>
+<p class="p1"><span class="Apple-converted-space">        </span>update_dashboard()</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
